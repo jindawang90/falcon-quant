@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="manifest" href="/manifest.json">
+  <title>猎鹰A股短线量化交易系统</title>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <script src="lib/echarts.min.js"></script>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="header">
+    <div class="header-left">
+      <span class="logo">🦅</span>
+      <h1>猎鹰量化</h1>
+      <span class="version">v1.0</span>
+    </div>
+    <div class="header-center">
+      <nav class="tabs" id="mainTabs">
+        <button class="tab active" data-tab="dashboard">猎鹰推荐</button>
+        <button class="tab" data-tab="kline">K线分析</button>
+        <button class="tab" data-tab="watchlist">自选监控</button>
+        <button class="tab" data-tab="risk">风控面板</button>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span class="market-badge" id="marketBadge">--</span>
+      <span class="clock" id="clock">--</span>
+      <button class="btn btn-sm" id="btnRefresh" title="刷新数据">🔄 刷新</button>
+    </div>
+  </header>
+
+  <!-- ====== Tab 1: 猎鹰推荐 ====== -->
+  <main class="content">
+    <section class="tab-content active" id="tab-dashboard">
+      <div class="panel-top">
+        <div class="summary-card">
+          <div class="summary-row">
+            <div class="summary-item">
+              <span class="summary-label">市场环境</span>
+              <span class="summary-value" id="sentimentLabel">--</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">建议仓位</span>
+              <span class="summary-value" id="positionAdvice">--</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">扫描股票</span>
+              <span class="summary-value" id="scanTotal">--</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">筛选日期</span>
+              <span class="summary-value" id="screenDate">--</span>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <select id="sortBy" class="select-sm">
+            <option value="score">按评分排序</option>
+            <option value="pct">按涨跌幅排序</option>
+            <option value="amount">按成交额排序</option>
+          </select>
+          <button class="btn btn-primary" id="btnRunScreen">🔍 运行筛选</button>
+          <button class="btn btn-outline" id="btnRefreshData">📡 刷新行情</button>
+        </div>
+      </div>
+
+      <div class="loading" id="loadingDashboard">
+        <div class="spinner"></div>
+        <p>正在从东方财富获取数据并运行筛选引擎...</p>
+      </div>
+
+      <div class="stock-grid" id="top10Grid"></div>
+
+      <!-- 详情弹窗 -->
+      <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+          <div class="modal-header">
+            <h2 id="modalTitle">--</h2>
+            <button class="modal-close" id="btnModalClose">&times;</button>
+          </div>
+          <div class="modal-body" id="modalBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== Tab 2: K线分析 ====== -->
+    <section class="tab-content" id="tab-kline">
+      <div class="kline-header">
+        <input type="text" class="input" id="klineCode" placeholder="输入股票代码，如 600000" maxlength="6">
+        <select id="klinePeriod" class="select-sm">
+          <option value="daily">日K</option>
+          <option value="weekly">周K</option>
+          <option value="60min">60分钟</option>
+        </select>
+        <button class="btn btn-primary" id="btnLoadKline">查看K线</button>
+        <span class="stock-name" id="klineStockName"></span>
+      </div>
+      <div class="kline-chart-container">
+        <div id="klineChart" class="chart-main"></div>
+        <div id="volumeChart" class="chart-volume"></div>
+        <div id="indicatorChart" class="chart-indicator"></div>
+      </div>
+      <div class="kline-indicators">
+        <span class="ind-tag" id="indMa5">MA5: --</span>
+        <span class="ind-tag" id="indMa10">MA10: --</span>
+        <span class="ind-tag" id="indMa20">MA20: --</span>
+        <span class="ind-tag" id="indMa60">MA60: --</span>
+        <span class="ind-tag" id="indClose">现价: --</span>
+      </div>
+    </section>
+
+    <!-- ====== Tab 3: 自选监控 ====== -->
+    <section class="tab-content" id="tab-watchlist">
+      <div class="panel-top">
+        <h3>我的自选股</h3>
+        <div class="toolbar">
+          <input type="text" class="input" id="wlCode" placeholder="输入代码，如 600000" maxlength="6">
+          <input type="text" class="input" id="wlName" placeholder="名称（可选）" maxlength="10">
+          <button class="btn btn-primary" id="btnAddWatch">添加自选</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table" id="watchlistTable">
+          <thead>
+            <tr>
+              <th>代码</th><th>名称</th><th>现价</th><th>涨跌幅</th><th>成交额</th><th>主力净流入</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- 持仓管理 -->
+      <div class="panel-top" style="margin-top: 24px;">
+        <h3>持仓管理</h3>
+        <div class="toolbar">
+          <input type="text" class="input input-sm" id="posCode" placeholder="代码" maxlength="6">
+          <input type="number" class="input input-sm" id="posPrice" placeholder="买入价" step="0.01">
+          <input type="number" class="input input-sm" id="posQty" placeholder="数量(股)" step="100" value="100">
+          <button class="btn btn-primary" id="btnAddPos">记录持仓</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table" id="portfolioTable">
+          <thead>
+            <tr>
+              <th>代码</th><th>名称</th><th>买入日</th><th>买入价</th><th>数量</th><th>现价</th><th>盈亏%</th><th>止损价</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====== Tab 4: 风控面板 ====== -->
+    <section class="tab-content" id="tab-risk">
+      <div class="risk-grid">
+        <!-- 仓位仪表 -->
+        <div class="risk-card">
+          <h4>仓位概览</h4>
+          <div id="riskGauge" class="chart-gauge"></div>
+        </div>
+        <!-- 盈亏统计 -->
+        <div class="risk-card">
+          <h4>盈亏统计</h4>
+          <div class="stat-grid" id="pnlStats"></div>
+        </div>
+        <!-- 回撤监控 -->
+        <div class="risk-card">
+          <h4>回撤监控</h4>
+          <div class="drawdown-bars" id="drawdownBars"></div>
+        </div>
+        <!-- 黑名单 -->
+        <div class="risk-card">
+          <h4>黑名单</h4>
+          <div class="table-container" style="max-height: 200px;">
+            <table class="data-table" id="blacklistTable">
+              <thead><tr><th>代码</th><th>名称</th><th>原因</th><th>到期</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 状态栏 -->
+  <footer class="footer">
+    <span id="statusText">就绪</span>
+    <span>|</span>
+    <span>猎鹰量化系统 v1.0</span>
+    <span>|</span>
+    <span>提示：本系统仅供学习研究，不构成投资建议</span>
+  </footer>
+
+  <script src="js/utils.js?v=5"></script>
+  <script src="js/api.js?v=5"></script>
+  <script src="js/components/dashboard.js?v=5"></script>
+  <script src="js/components/kline.js?v=5"></script>
+  <script src="js/components/watchlist.js?v=5"></script>
+  <script src="js/components/risk.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js');
+    }
+  </script>
+</body>
+</html>

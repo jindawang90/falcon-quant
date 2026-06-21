@@ -1,0 +1,14 @@
+{
+  "name": "猎鹰量化",
+  "short_name": "猎鹰",
+  "description": "A股短线量化交易系统",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "orientation": "portrait",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

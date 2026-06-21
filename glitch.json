@@ -1,0 +1,13 @@
+{
+  "install": {
+    "include": [
+      "^package.json$",
+      "^server/.*",
+      "^public/.*",
+      "^config.js$",
+      "^lib/.*",
+      "^data/.*"
+    ]
+  },
+  "start": "node server.js"
+}
